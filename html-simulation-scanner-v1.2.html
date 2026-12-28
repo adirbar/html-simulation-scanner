@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<!-- META: סורק שער לסימולציות HTML, גרסה 1.2, כלי מקומי אופליין -->
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <title>סורק שער לסימולציות HTML — גרסה 1.2 · בדיקה מקומית אופליין</title>
+  <style>
+    :root{--bg:#eef2f7;--surface:#fff;--surface-2:#f1f5f9;--text:#0f1e33;--muted:#54657d;--border:#d7e0ec;--accent:#1d4ed8;--accent-2:#0ea5a4;--accent-soft:#e3edff;--red:#b91c1c;--red-bg:#fee2e2;--yellow:#92400e;--yellow-bg:#fef3c7;--green:#166534;--green-bg:#dcfce7;--info:#1e40af;--info-bg:#dbeafe;--shadow:0 10px 30px rgba(15,30,51,.08);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    [data-theme="dark"]{--bg:#0b1220;--surface:#16213a;--surface-2:#1e2c47;--text:#eef4ff;--muted:#a7b6cc;--border:#2c3d5c;--accent:#6aa6ff;--accent-2:#2dd4bf;--accent-soft:#1d335c;--red:#fca5a5;--red-bg:#451a1a;--yellow:#fcd34d;--yellow-bg:#45300a;--green:#86efac;--green-bg:#0d3520;--info:#93c5fd;--info-bg:#172554;--shadow:0 10px 30px rgba(0,0,0,.35)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:radial-gradient(900px 420px at 85% -80px,var(--accent-soft),transparent 60%),var(--bg);color:var(--text);line-height:1.55}
+    .container{max-width:1120px;margin:0 auto;padding:20px 14px 48px}
+    header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+    h1{margin:0;font-size:clamp(1.35rem,4.5vw,2rem);letter-spacing:-.02em}
+    .subtitle{margin:6px 0 0;font-size:.95rem;color:var(--muted);max-width:44rem}
+    .badge-offline{display:inline-block;background:var(--green-bg);color:var(--green);font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:999px;margin-inline-start:8px;vertical-align:middle}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+    .dropzone{border:2px dashed var(--border);border-radius:20px;padding:34px 18px;text-align:center;background:linear-gradient(180deg,var(--surface),var(--surface-2));box-shadow:var(--shadow);transition:border-color .2s,background .2s}
+    .dropzone.dragover{border-color:var(--accent);background:var(--accent-soft)}
+    .dropzone strong{display:block;font-size:1.15rem;margin-bottom:6px}
+    .dropzone p{margin:0 auto 16px;font-size:.92rem;color:var(--muted);max-width:34rem}
+    .visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    button,.btn{font-family:inherit;font-size:.92rem;font-weight:700;padding:10px 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+    button:hover,.btn:hover{background:var(--surface-2)}
+    button:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+    .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(29,78,216,.28)}
+    .btn-primary:hover{filter:brightness(1.06);background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+    .btn-big{font-size:1.05rem;padding:14px 28px;border-radius:14px}
+    .pick-hint{margin-top:12px!important;font-size:.85rem!important}
+    .file-error{color:var(--red);font-weight:700;margin-top:12px!important}
+    .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .verdict{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-radius:16px;margin-bottom:16px;border:1px solid transparent;box-shadow:var(--shadow)}
+    .verdict.green{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+    .verdict.yellow{background:var(--yellow-bg);color:var(--yellow);border-color:var(--yellow)}
+    .verdict.red{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+    .verdict-title{font-size:1.25rem;font-weight:900;margin:0}
+    .verdict-desc{font-size:.92rem;margin:4px 0 0}
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+    .stat{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+    .stat-label{font-size:.8rem;color:var(--muted)}
+    .stat-val{font-size:1.25rem;font-weight:900;margin-top:2px}
+    .mono{font-family:var(--mono);direction:ltr;text-align:left;unicode-bidi:isolate;word-break:break-all}
+    .hash-box{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:.82rem;margin-top:8px}
+    .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+    .filters button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+    select{font-family:inherit;font-size:.92rem;padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);min-height:44px}
+    .finding{border:1px solid var(--border);border-inline-start-width:5px;border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface)}
+    .finding.RED{border-inline-start-color:var(--red)}.finding.YELLOW{border-inline-start-color:var(--yellow)}.finding.INFO{border-inline-start-color:var(--info)}
+    .finding-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}
+    .pill{font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--surface-2)}
+    .pill.RED{background:var(--red-bg);color:var(--red)}.pill.YELLOW{background:var(--yellow-bg);color:var(--yellow)}.pill.INFO{background:var(--info-bg);color:var(--info)}
+    .pill.rule{font-family:var(--mono);direction:ltr}
+    .finding-msg{font-weight:700}.finding-detail{font-size:.88rem;color:var(--muted);margin-top:3px}
+    .snippet{margin-top:8px;background:var(--surface-2);border-radius:8px;padding:8px 10px;font-size:.78rem;overflow-x:auto;white-space:pre-wrap}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f1e33;color:#fff;padding:10px 18px;border-radius:999px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .25s;z-index:10;max-width:92vw;text-align:center}
+    .toast.show{opacity:1}.hidden{display:none}
+    .note{font-size:.85rem;color:var(--muted);margin-top:8px}
+    h2{font-size:1.08rem;margin:0 0 10px}
+    details summary{cursor:pointer;font-weight:700}
+    @media (max-width:640px){.container{padding:14px 10px 40px}.card{padding:14px}.dropzone{padding:26px 12px}.actions button,.actions .btn{flex:1 1 auto;justify-content:center}.btn-big{width:100%;justify-content:center}}
+    @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div>
+        <h1>סורק שער לסימולציות HTML <span class="badge-offline">גרסה 1.2 · 100% מקומי · אופליין</span></h1>
+        <p class="subtitle">בדיקה סטטית לפני הגשה למסלול המהיר: קריאות חיצוניות, סקריפטים מסוכנים, SVG, RTL, נגישות בסיסית וחישוב SHA-256</p>
+      </div>
+      <div class="actions">
+        <button id="themeBtn" type="button">מצב כהה</button>
+      </div>
+    </header>
+
+    <section id="dropzone" class="dropzone" aria-label="אזור בחירה או גרירה של קובץ HTML לבדיקה">
+      <strong>בחרו קובץ HTML של סימולציה לבדיקה</strong>
+      <p>הקובץ נסרק בזיכרון הדפדפן בלבד ואינו נשלח לשום שרת. הסקריפטים שבו אינם מופעלים.</p>
+      <label class="btn btn-primary btn-big" for="fileInput">📂 בחירת קובץ מהמכשיר</label>
+      <input id="fileInput" class="visually-hidden" type="file" accept="*/*" aria-label="בחירת קובץ HTML לבדיקה">
+      <p class="pick-hint">במחשב אפשר גם לגרור את הקובץ לכאן. אם בורר הקבצים מסנן לפי סוג, בחרו ״כל הקבצים״ — נבדוק שהסיומת היא .html או .htm.</p>
+      <p id="fileError" class="file-error hidden" role="alert"></p>
+    </section>
+
+    <section id="results" class="hidden" aria-live="polite">
+      <div id="verdictBox" class="verdict" style="margin-top: 16px;">
+        <div>
+          <p id="verdictTitle" class="verdict-title"></p>
+          <p id="verdictDesc" class="verdict-desc"></p>
+        </div>
+        <div class="actions">
+          <button id="copyFixBtn" type="button" class="btn-primary">העתק פרומפט תיקון לקלוד/קנבס</button>
+          <button id="exportJsonBtn" type="button">ייצא דוח JSON</button>
+          <button id="exportTxtBtn" type="button">ייצא דוח טקסט</button>
+          <button id="rescanBtn" type="button">בדיקת קובץ נוסף</button>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div class="card">
+        <h2>שלמות הקובץ וטביעת אצבע (SHA-256)</h2>
+        <div class="actions" style="justify-content: space-between;">
+          <strong id="fileMetaLabel"></strong>
+          <button id="copyHashBtn" type="button">העתק SHA-256</button>
+        </div>
+        <div id="sha256Box" class="hash-box mono"></div>
+        <details style="margin-top: 12px;">
+          <summary>הצג כותרת CSP מומלצת וגיבובי סקריפטים (לצוות התשתיות)</summary>
+          <div id="cspBox" class="hash-box mono"></div>
+          <div class="actions" style="margin-top: 8px;">
+            <button id="copyCspBtn" type="button">העתק כותרת CSP</button>
+          </div>
+          <p class="note">גיבובי ה-<code>sha256-...</code> מחושבים לפי הטקסט המנורמל של כל תגית <code>&lt;script&gt;</code> אינליין. אם קיימים מטפלי <code>on*</code> ב-HTML (ממצא SEC-10), הסרתם נדרשת לפני ביטול <code>'unsafe-inline'</code>. שימו לב: ההנחיה frame-ancestors תקפה רק בכותרת HTTP מהשרת, לא בתגית meta בתוך הקובץ. מומלץ לאמת את הכותרת בפועל בכלי הפיתוח של הדפדפן בעת ההעלאה לארגז החול.</p>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>פירוט ממצאים</h2>
+        <div class="filters" role="group" aria-label="סינון ממצאים">
+          <button type="button" data-sev="ALL" aria-pressed="true" class="active">הכול (<span id="cntAll">0</span>)</button>
+          <button type="button" data-sev="RED" aria-pressed="false">אדום (<span id="cntRed">0</span>)</button>
+          <button type="button" data-sev="YELLOW" aria-pressed="false">צהוב (<span id="cntYellow">0</span>)</button>
+          <button type="button" data-sev="INFO" aria-pressed="false">מידע (<span id="cntInfo">0</span>)</button>
+          <select id="catFilter" aria-label="סינון לפי קטגוריה">
+            <option value="ALL">כל הקטגוריות</option>
+            <option value="PKG">מבנה וגודל (PKG)</option>
+            <option value="NET">קריאות חיצוניות (NET)</option>
+            <option value="SEC">סקריפטים ובידוד (SEC)</option>
+            <option value="SVG">אבטחת SVG (SVG)</option>
+            <option value="RTL">RTL ותאימות (RTL)</option>
+            <option value="A11Y">נגישות בסיסית (A11Y)</option>
+          </select>
+        </div>
+        <div id="findingsList"></div>
+      </div>
+
+      <div class="card">
+        <h2>תזכורת לגבולות הסריקה</h2>
+        <p class="note" style="margin-top: 0;">הכלי בודק אינדיקציות סטטיות בלבד ואינו מחליף הרצה מבודדת ב-<code>iframe sandbox="allow-scripts"</code> (ללא <code>allow-same-origin</code>) עם כותרת CSP בשרת, בדיקת נגישות קצרה במקלדת ובנייד, ואישור דיוק פדגוגי וזכויות יוצרים על ידי בעל התוכן.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    const RULE_VERSION = "1.2.0";
+    const MAX_RED_BYTES = 5 * 1024 * 1024;
+    const MAX_YELLOW_BYTES = 2 * 1024 * 1024;
+
+    const ALLOWED_XML_NS = new Set([
+      "http://www.w3.org/2000/svg",
+      "http://www.w3.org/1999/xlink",
+      "http://www.w3.org/1999/xhtml",
+      "http://www.w3.org/1998/Math/MathML",
+      "http://www.w3.org/2000/xmlns/",
+      "http://www.w3.org/XML/1998/namespace"
+    ]);
+
+    const CAT_LABELS = {
+      PKG: "מבנה וגודל",
+      NET: "קריאות חיצוניות",
+      SEC: "סקריפטים ובידוד",
+      SVG: "SVG",
+      RTL: "RTL ותאימות",
+      A11Y: "נגישות בסיסית"
+    };
+
+    const SEV_LABELS = { RED: "אדום — חוסם", YELLOW: "צהוב — לבדיקה", INFO: "מידע" };
+
+    let currentReport = null;
+    let activeSev = "ALL";
+
+    const $ = (id) => document.getElementById(id);
+
+    function el(tag, attrs, children) {
+      const node = document.createElement(tag);
+      if (attrs) {
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k === "className") node.className = v;
+          else if (k === "text") node.textContent = v;
+          else node.setAttribute(k, v);
+        }
+      }
+      if (children) {
+        for (const c of children) {
+          if (typeof c === "string") node.appendChild(document.createTextNode(c));
+          else if (c) node.appendChild(c);
+        }
+      }
+      return node;
+    }
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast("הועתק ללוח"),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("הועתק ללוח");
+      } catch (_) {
+        showToast("לא ניתן להעתיק אוטומטית");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function bufToHex(buffer) {
+      return Array.from(new Uint8Array(buffer))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    function bufToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    // Pure-JS FIPS 180-4 SHA-256 fallback (for environments without crypto.subtle, e.g. Android content://)
+    const SHA256_CONST = (function () {
+      const H0 = new Uint32Array(8);
+      const K = new Uint32Array(64);
+      let count = 0;
+      for (let p = 2; count < 64; p++) {
+        let prime = true;
+        for (let d = 2; d * d <= p; d++) {
+          if (p % d === 0) { prime = false; break; }
+        }
+        if (!prime) continue;
+        if (count < 8) H0[count] = Math.floor((Math.sqrt(p) % 1) * 4294967296) >>> 0;
+        K[count] = Math.floor((Math.cbrt(p) % 1) * 4294967296) >>> 0;
+        count++;
+      }
+      return { H0, K };
+    })();
+
+    function sha256PureJs(bytes) {
+      const len = bytes.length;
+      const paddedLen = Math.ceil((len + 9) / 64) * 64;
+      const padded = new Uint8Array(paddedLen);
+      padded.set(bytes);
+      padded[len] = 0x80;
+
+      const dv = new DataView(padded.buffer);
+      dv.setUint32(paddedLen - 8, Math.floor(len / 536870912), false);
+      dv.setUint32(paddedLen - 4, (len * 8) >>> 0, false);
+
+      const H = new Uint32Array(SHA256_CONST.H0);
+      const K = SHA256_CONST.K;
+      const W = new Uint32Array(64);
+      const rotr = (x, n) => ((x >>> n) | (x << (32 - n))) >>> 0;
+
+      for (let off = 0; off < paddedLen; off += 64) {
+        for (let t = 0; t < 16; t++) W[t] = dv.getUint32(off + t * 4, false);
+        for (let t = 16; t < 64; t++) {
+          const s0 = rotr(W[t - 15], 7) ^ rotr(W[t - 15], 18) ^ (W[t - 15] >>> 3);
+          const s1 = rotr(W[t - 2], 17) ^ rotr(W[t - 2], 19) ^ (W[t - 2] >>> 10);
+          W[t] = (W[t - 16] + s0 + W[t - 7] + s1) >>> 0;
+        }
+        let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+        for (let t = 0; t < 64; t++) {
+          const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+          const ch = (e & f) ^ ((~e) & g);
+          const temp1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
+          const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + temp1) >>> 0;
+          d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+        }
+        H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0;
+        H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+        H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0;
+        H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+      }
+
+      const out = new Uint8Array(32);
+      const outDv = new DataView(out.buffer);
+      for (let i = 0; i < 8; i++) outDv.setUint32(i * 4, H[i], false);
+      return out.buffer;
+    }
+
+    async function sha256Buffer(buffer) {
+      if (window.crypto && window.crypto.subtle) {
+        try {
+          return await crypto.subtle.digest("SHA-256", buffer);
+        } catch (_) {
+          // Fall through to pure-JS implementation
+        }
+      }
+      return sha256PureJs(new Uint8Array(buffer));
+    }
+
+    async function sha256Hex(buffer) {
+      return bufToHex(await sha256Buffer(buffer));
+    }
+
+    async function sha256Base64Text(text) {
+      const enc = new TextEncoder().encode(text);
+      return bufToBase64(await sha256Buffer(enc.buffer));
+    }
+
+    function getLineNumber(text, idx) {
+      let line = 1;
+      for (let i = 0; i < idx && i < text.length; i++) {
+        if (text.charCodeAt(i) === 10) line++;
+      }
+      return line;
+    }
+
+    function stripCssComments(css) {
+      return css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
+    }
+
+    function stripJsComments(code) {
+      let clean = "";
+      let comments = "";
+      let i = 0;
+      const n = code.length;
+      let state = "code";
+      while (i < n) {
+        const ch = code[i];
+        const next = i + 1 < n ? code[i + 1] : "";
+        if (state === "code") {
+          if (ch === "/" && next === "/") {
+            clean += "  "; comments += "  "; i += 2; state = "line";
+          } else if (ch === "/" && next === "*") {
+            clean += "  "; comments += "  "; i += 2; state = "block";
+          } else if (ch === "'") {
+            clean += ch; comments += " "; i++; state = "single";
+          } else if (ch === '"') {
+            clean += ch; comments += " "; i++; state = "double";
+          } else if (ch === "`") {
+            clean += ch; comments += " "; i++; state = "template";
+          } else {
+            clean += ch; comments += " "; i++;
+          }
+        } else if (state === "line") {
+          if (ch === "\n") { clean += "\n"; comments += "\n"; state = "code"; }
+          else { clean += " "; comments += ch; }
+          i++;
+        } else if (state === "block") {
+          if (ch === "*" && next === "/") {
+            clean += "  "; comments += "  "; i += 2; state = "code";
+          } else {
+            clean += (ch === "\n" ? "\n" : " ");
+            comments += ch;
+            i++;
+          }
+        } else if (state === "single") {
+          clean += ch; comments += " ";
+          if (ch === "\\" && next) { clean += next; comments += " "; i += 2; }
+          else { if (ch === "'" || ch === "\n") state = "code"; i++; }
+        } else if (state === "double") {
+          clean += ch; comments += " ";
+          if (ch === "\\" && next) { clean += next; comments += " "; i += 2; }
+          else { if (ch === '"' || ch === "\n") state = "code"; i++; }
+        } else if (state === "template") {
+          clean += ch; comments += " ";
+          if (ch === "\\" && next) { clean += next; comments += " "; i += 2; }
+          else { if (ch === "`") state = "code"; i++; }
+        }
+      }
+      return { clean, comments };
+    }
+
+    function shortSnippet(str, maxLen) {
+      const s = String(str || "").replace(/\s+/g, " ").trim();
+      return s.length > (maxLen || 160) ? s.slice(0, maxLen || 160) + "…" : s;
+    }
+
+    function isExternalUrl(val) {
+      const v = (val || "").trim();
+      return /^(https?:|wss?:|ftp:)?\/\//i.test(v);
+    }
+
+    function isDangerousScheme(val) {
+      const v = (val || "").replace(/[\u0000-\u0020]+/g, "").toLowerCase();
+      return v.startsWith("java" + "script:") || v.startsWith("vb" + "script:") ||
+             v.startsWith("data:" + "text/html") || v.startsWith("data:" + "application/xhtml+xml");
+    }
+
+    function isAllowedInlineUrl(val) {
+      const v = (val || "").trim();
+      return v === "" || v.startsWith("#") || v.startsWith("data:") || v === "about:blank";
+    }
+
+    function parseSrcsetUrls(val) {
+      const urls = [];
+      let i = 0;
+      const n = val.length;
+      while (i < n) {
+        while (i < n && (val[i] === "," || /\s/.test(val[i]))) i++;
+        if (i >= n) break;
+        const start = i;
+        if (/^data:/i.test(val.slice(i))) {
+          let seenComma = false;
+          while (i < n) {
+            if (/\s/.test(val[i])) break;
+            if (val[i] === ",") {
+              if (seenComma) break;
+              seenComma = true;
+            }
+            i++;
+          }
+        } else {
+          while (i < n && !/\s/.test(val[i]) && val[i] !== ",") i++;
+        }
+        const candidate = val.slice(start, i).trim();
+        if (candidate) urls.push(candidate);
+        while (i < n && val[i] !== ",") i++;
+      }
+      return urls;
+    }
+
+    function decodeSvgDataUri(uri) {
+      const match = uri.match(/^data:image\/svg\+xml([^,]*),(.*)$/is);
+      if (!match) return null;
+      const meta = match[1].toLowerCase();
+      const payload = match[2];
+      try {
+        if (meta.includes(";base64")) {
+          return atob(payload.replace(/\s+/g, ""));
+        }
+        return decodeURIComponent(payload);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function stripKnownBinaryDataUris(text) {
+      return text.replace(/data:(?:image\/(?:png|jpe?g|gif|webp|avif|bmp|x-icon)|audio\/(?:mpeg|mp3|wav|ogg|mp4|webm)|font\/(?:woff2?|ttf|otf))[^"'\s)]*/gi, "data:ASSET_OK");
+    }
+
+    async function scanHtmlFile(file) {
+      const buffer = await file.arrayBuffer();
+      const bytes = new Uint8Array(buffer);
+      const hasBom = bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
+      let rawText;
+      try {
+        rawText = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+      } catch (_) {
+        rawText = new TextDecoder("utf-8", { fatal: false }).decode(buffer);
+      }
+      const normalizedRaw = rawText.replace(/\r\n/g, "\n");
+      const fileHash = await sha256Hex(buffer);
+
+      const findings = [];
+      const add = (rule, cat, sev, title, detail, snippet, location) => {
+        findings.push({ rule, cat, sev, title, detail, snippet: snippet ? shortSnippet(snippet, 220) : "", location: location || "" });
+      };
+
+      const doc = new DOMParser().parseFromString(normalizedRaw, "text/html");
+      const allScripts = Array.from(doc.querySelectorAll("script"));
+      const allSvgs = Array.from(doc.querySelectorAll("svg"));
+      const allCanvases = Array.from(doc.querySelectorAll("canvas"));
+      const allImgs = Array.from(doc.querySelectorAll("img"));
+      let visibleText = "";
+      if (doc.body) {
+        const clone = doc.body.cloneNode(true);
+        clone.querySelectorAll("script, style").forEach((n) => n.remove());
+        visibleText = clone.textContent || "";
+      }
+      const hasHebrew = /[\u0590-\u05ff]/.test(visibleText);
+
+      // --- PKG ---
+      if (file.size > MAX_RED_BYTES) {
+        add("PKG-01", "PKG", "RED", "משקל קובץ חורג מ-5MB", "הקובץ שוקל " + formatBytes(file.size) + " וחורג מתקרת המסלול המהיר (5MB).", "", "קובץ");
+      } else if (file.size > MAX_YELLOW_BYTES) {
+        add("PKG-02", "PKG", "YELLOW", "משקל קובץ מעל 2MB", "הקובץ שוקל " + formatBytes(file.size) + ". מומלץ לדחוס תמונות ונכסים מוטמעים.", "", "קובץ");
+      }
+
+      if (!/^\s*(?:\ufeff)?<!doctype\s+html\b/i.test(normalizedRaw)) {
+        add("PKG-03", "PKG", "YELLOW", "חסרה הצהרת <!DOCTYPE html>", "הוסף <!DOCTYPE html> בראש הקובץ כדי למנוע מצב תאימות שבור (Quirks Mode).", normalizedRaw.slice(0, 80), "שורה 1");
+      }
+
+      doc.querySelectorAll('meta[http-equiv]').forEach((m) => {
+        if ((m.getAttribute("http-equiv") || "").toLowerCase() === "refresh") {
+          add("PKG-04", "PKG", "YELLOW", "הפניה או רענון אוטומטי (meta refresh)", "לא מומלץ בסימולציה מוטמעת.", m.outerHTML, "head");
+        }
+      });
+
+      doc.querySelectorAll("iframe, object, embed, applet, frame, frameset").forEach((node) => {
+        add("PKG-05", "PKG", "RED", "תגית הטמעה מקוננת אסורה: <" + node.localName + ">", "המסלול המהיר מתיר קובץ HTML יחיד ללא הטמעוּת חיצוניות או אובייקטים.", node.outerHTML, "<" + node.localName + ">");
+      });
+
+      // --- HTML Comments check (metadata + URLs) ---
+      const commentWalker = doc.createTreeWalker(doc, NodeFilter.SHOW_COMMENT);
+      let hasMetaComment = false;
+      let cNode;
+      while ((cNode = commentWalker.nextNode())) {
+        const val = cNode.nodeValue || "";
+        if (/^\s*(META|author|מחבר|מקצוע|שכבת גיל)\s*[:\-]/im.test(val)) hasMetaComment = true;
+        const urlsInComment = val.match(/(https?:\/\/[^\s"'<>)]+)/gi) || [];
+        for (const u of urlsInComment) {
+          if (!ALLOWED_XML_NS.has(u)) {
+            add("NET-06", "NET", "YELLOW", "כתובת URL חיצונית בתוך הערת HTML", "אינה מופעלת בזמן ריצה, אך כדאי לוודא שלא מדובר בקישור מיותר.", u, "הערת HTML");
+          }
+        }
+        if (/^\[if\s/i.test(val.trim())) {
+          add("SEC-13", "SEC", "YELLOW", "הערה מותנית (Conditional Comment)", "מנגנון היסטורי לא מומלץ בקובץ מודרני.", "<!" + "--" + val, "הערת HTML");
+        }
+      }
+      if (!hasMetaComment) {
+        add("PKG-07", "PKG", "INFO", "לא נמצאה הערת מטא-דאטה בראש הקובץ", "מומלץ להוסיף הערה עם שם המחבר, תחום דעת, שכבת גיל ותאריך יצירה לרישום המשרדי.", "", "ראש קובץ");
+      }
+
+      // --- NET: Attributes / external or relative resources ---
+      const resourceChecks = [
+        { sel: "script[src]", attr: "src", label: "script" },
+        { sel: "link[href]", attr: "href", label: "link" },
+        { sel: "img[src]", attr: "src", label: "img" },
+        { sel: "video[src]", attr: "src", label: "video" },
+        { sel: "audio[src]", attr: "src", label: "audio" },
+        { sel: "source[src]", attr: "src", label: "source" },
+        { sel: "track[src]", attr: "src", label: "track" },
+        { sel: "video[poster]", attr: "poster", label: "video poster" },
+        { sel: "base[href]", attr: "href", label: "base" },
+        { sel: "form[action]", attr: "action", label: "form action" },
+        { sel: "[formaction]", attr: "formaction", label: "formaction" },
+        { sel: "[background]", attr: "background", label: "background" }
+      ];
+      for (const rc of resourceChecks) {
+        doc.querySelectorAll(rc.sel).forEach((node) => {
+          const val = (node.getAttribute(rc.attr) || "").trim();
+          if (isDangerousScheme(val)) {
+            add("SEC-14", "SEC", "RED", "סכימה מסוכנת במאפיין " + rc.attr, "נמצאה סכימת קוד מסוכנת.", node.outerHTML, "<" + node.localName + ">");
+          } else if (isExternalUrl(val)) {
+            add("NET-01", "NET", "RED", "קריאה/טעינה של משאב חיצוני (" + rc.label + ")", "אסור במסלול הירוק: יש להטמיע מקומית או להחליף בגופני מערכת וקוד טהור.", val, "<" + node.localName + " " + rc.attr + ">");
+          } else if (!isAllowedInlineUrl(val)) {
+            add("PKG-06", "PKG", "RED", "הפניה לקובץ חיצוני יחסי (" + rc.label + ")", "הקובץ אינו עצמאי ויחפש קובץ נפרד בשרת.", val, "<" + node.localName + " " + rc.attr + ">");
+          }
+          if (/^data:image\/svg\+xml/i.test(val)) {
+            inspectSvgDataUri(val, "<" + node.localName + " " + rc.attr + ">", add);
+          }
+        });
+      }
+
+      // srcset (safe candidate parser handling data: URIs with commas)
+      doc.querySelectorAll("[srcset]").forEach((node) => {
+        const val = node.getAttribute("srcset") || "";
+        const candidates = parseSrcsetUrls(val);
+        for (const u of candidates) {
+          if (isDangerousScheme(u)) {
+            add("SEC-14", "SEC", "RED", "סכימה מסוכנת ב-srcset", "נמצאה סכימת קוד מסוכנת.", u, "<" + node.localName + " srcset>");
+          } else if (isExternalUrl(u)) {
+            add("NET-01", "NET", "RED", "משאב חיצוני ב-srcset", "יש להטמיע תמונות מקומית כ-data URI או SVG.", u, "<" + node.localName + " srcset>");
+          } else if (!isAllowedInlineUrl(u)) {
+            add("PKG-06", "PKG", "RED", "הפניה לקובץ חיצוני יחסי (srcset)", "הקובץ אינו עצמאי ויחפש קובץ נפרד בשרת.", u, "<" + node.localName + " srcset>");
+          } else if (/^data:image\/svg\+xml/i.test(u)) {
+            inspectSvgDataUri(u, "<" + node.localName + " srcset>", add);
+          }
+        }
+      });
+
+      // <a href>
+      doc.querySelectorAll("a[href]").forEach((a) => {
+        const val = (a.getAttribute("href") || "").trim();
+        if (isDangerousScheme(val)) {
+          add("SEC-14", "SEC", "RED", "קישור מסוכן בסכימת קוד", "אין להשתמש בסכימת קוד בתוך href.", a.outerHTML, "<a>");
+        } else if (isExternalUrl(val)) {
+          const target = (a.getAttribute("target") || "").toLowerCase();
+          const rel = (a.getAttribute("rel") || "").toLowerCase();
+          const relHint = (target === "_blank" && !rel.includes("noopener")) ? ' (בנוסף חסר rel="noopener noreferrer")' : "";
+          add("NET-05", "NET", "YELLOW", "קישור חיצוני פסיבי (<a>)", "אינו נטען אוטומטית; ודא שהיעד מאושר פדגוגית" + relHint + ".", val, "<a>");
+        }
+      });
+
+      // --- CSS inspection (<style> + inline style) ---
+      let combinedCss = "";
+      doc.querySelectorAll("style").forEach((st, idx) => {
+        const cleanCss = stripCssComments(st.textContent || "");
+        combinedCss += "\n" + cleanCss;
+        checkCssChunk(cleanCss, "<style> #" + (idx + 1), add);
+      });
+      doc.querySelectorAll("[style]").forEach((node) => {
+        const stVal = node.getAttribute("style") || "";
+        combinedCss += "\n" + stVal;
+        checkCssChunk(stVal, "<" + node.localName + ' style="...">', add);
+      });
+
+      // --- Inline event handlers (HTML outside SVG) ---
+      doc.querySelectorAll("*").forEach((node) => {
+        if (node.closest("svg")) return;
+        for (const attr of Array.from(node.attributes)) {
+          if (/^on[a-z]+$/i.test(attr.name)) {
+            add("SEC-10", "SEC", "YELLOW", "מטפל אירוע אינליין ב-HTML (" + attr.name + ")", "מומלץ להחליף ב-addEventListener כדי לתמוך ב-CSP קשיח עם sha256 ללא 'unsafe-inline'.", node.outerHTML.slice(0, 140), "<" + node.localName + ">");
+          }
+        }
+      });
+
+      // --- SVG inspection ---
+      for (let i = 0; i < allSvgs.length; i++) {
+        inspectSvgElement(allSvgs[i], "SVG #" + (i + 1), add);
+      }
+
+      // --- Scripts inspection + CSP hashes ---
+      const scriptHashes = [];
+      let executableInlineScriptCount = 0;
+      let allCleanJs = "";
+      let usesRaf = false;
+
+      for (let i = 0; i < allScripts.length; i++) {
+        const sc = allScripts[i];
+        const src = sc.getAttribute("src");
+        if (src) continue;
+        const typeAttr = (sc.getAttribute("type") || "").trim().toLowerCase();
+        const isJsonBlock = typeAttr === "application/json" || typeAttr === "application/ld+json";
+        const rawJs = sc.textContent || "";
+
+        if (!isJsonBlock && rawJs.trim().length > 0) {
+          executableInlineScriptCount++;
+          const h = await sha256Base64Text(rawJs);
+          if (h) scriptHashes.push("sha256-" + h);
+        }
+
+        const { clean, comments } = stripJsComments(rawJs);
+        const label = "<scr" + "ipt> #" + (i + 1) + (typeAttr ? " (" + typeAttr + ")" : "");
+
+        // Comment URLs
+        const commentUrls = comments.match(/(https?:\/\/[^\s"'<>)]+)/gi) || [];
+        for (const u of commentUrls) {
+          if (!ALLOWED_XML_NS.has(u)) {
+            add("NET-06", "NET", "YELLOW", "כתובת URL בתוך הערת JS", "אינה מופעלת בזמן ריצה, לידיעה בלבד.", u, label);
+          }
+        }
+
+        // URLs inside script (including JSON blocks)
+        const urlRe = /(?:https?|wss?|ftp):\/\/[^\s"'`<>),;\]]+/gi;
+        let m;
+        while ((m = urlRe.exec(clean)) !== null) {
+          const foundUrl = m[0].replace(/[.,;:]+$/, "");
+          if (ALLOWED_XML_NS.has(foundUrl)) continue;
+          const line = getLineNumber(clean, m.index);
+          add("NET-04", "NET", "RED", "כתובת רשת חיצונית בתוך סקריפט", "סימולציה במסלול המהיר חייבת להיות מנותקת מרשת לחלוטין.", foundUrl, label + " · שורה " + line);
+        }
+
+        // Protocol-relative URL inside quotes in JS (e.g. "//cdn.jsdelivr.net/...")
+        const prRe = /['"`](\/\/[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+\/[^'"`\s]*)['"`]/g;
+        while ((m = prRe.exec(clean)) !== null) {
+          const line = getLineNumber(clean, m.index);
+          add("NET-04", "NET", "RED", "כתובת רשת ללא פרוטוקול (//...) בסקריפט", "עלולה לטעון משאב חיצוני מהאינטרנט.", m[1], label + " · שורה " + line);
+        }
+
+        if (isJsonBlock) continue;
+        allCleanJs += "\n" + clean;
+        if (/\brequestAnimationFrame\b/.test(clean)) usesRaf = true;
+
+        checkJsRules(clean, rawJs, label, add);
+      }
+
+      // Check data:image/svg+xml inside JS strings
+      const svgUriInJs = allCleanJs.match(/data:image\/svg\+xml[^"'`\s)]+/gi) || [];
+      for (const uri of svgUriInJs) {
+        inspectSvgDataUri(uri, "<scr" + "ipt>", add);
+      }
+
+      // --- RTL & Compatibility ---
+      const htmlEl = doc.documentElement;
+      const lang = (htmlEl.getAttribute("lang") || "").trim();
+      const dir = (htmlEl.getAttribute("dir") || "").trim().toLowerCase();
+      const hasCssRtl = /(?:html|body|:root)[^{]*\{[^}]*direction\s*:\s*rtl/i.test(combinedCss);
+
+      if (hasHebrew && !/^he\b/i.test(lang)) {
+        add("RTL-01", "RTL", "YELLOW", "חסר lang=\"he\" בתגית <html>", "זוהה טקסט בעברית; הגדרת שפה הכרחית לקוראי מסך.", "<html" + (lang ? ' lang="' + lang + '"' : "") + ">", "<html>");
+      }
+      if (hasHebrew && dir !== "rtl") {
+        add("RTL-02", "RTL", "YELLOW", "חסר dir=\"rtl\" בתגית <html>", hasCssRtl ? "הוגדר direction: rtl ב-CSS, אך מומלץ להגדיר ישירות על <html>." : "זוהה טקסט בעברית ללא כיווניות RTL מוגדרת.", "<html>", "<html>");
+      }
+      const hasCharset = !!doc.querySelector("meta[charset]") ||
+        Array.from(doc.querySelectorAll('meta[http-equiv]')).some((m) => (m.getAttribute("http-equiv") || "").toLowerCase() === "content-type" && /utf-8/i.test(m.getAttribute("content") || ""));
+      if (!hasCharset) {
+        add("RTL-03", "RTL", "YELLOW", 'חסר <meta charset="utf-8">', "עלול לגרום להצגת תווים משובשים בעברית.", "", "<head>");
+      }
+      if (!doc.querySelector('meta[name="viewport"]')) {
+        add("RTL-04", "RTL", "YELLOW", "חסרה תגית <meta name=\"viewport\">", "תצוגת הסימולציה עלולה להישבר בטלפון נייד או טאבלט.", "", "<head>");
+      }
+      const titleEl = doc.querySelector("title");
+      if (!titleEl || !(titleEl.textContent || "").trim()) {
+        add("RTL-05", "RTL", "YELLOW", "חסרה כותרת <title> תקינה", "נדרשת לנגישות ולכותרת החלון/לשונית.", "", "<head>");
+      }
+
+      // --- PII Hint ---
+      const piiInputs = doc.querySelectorAll('input[type="email"], input[type="tel"], input[type="password"]');
+      if (piiInputs.length > 0) {
+        add("SEC-09", "SEC", "YELLOW", "נמצאו שדות קלט רגישים (" + piiInputs.length + ")", "ודא שלא נאסף מידע אישי אמיתי של תלמידים או צוות (email/tel/password).", piiInputs[0].outerHTML, "<input>");
+      }
+      if (/(תעודת זהות|ת\.ז\.|מספר זהות|מספר טלפון|כתובת דוא["״]ל|דואר אלקטרוני)/.test(visibleText)) {
+        add("SEC-09", "SEC", "YELLOW", "זוהו אזכורים למידע אישי בטקסט הנראה", "אמת עם בעל התוכן שמדובר בתרגיל או דוגמה פיקטיבית בלבד ולא באיסוף מידע אישי.", "", "תוכן");
+      }
+
+      // --- File input ---
+      if (doc.querySelectorAll('input[type="file"]').length > 0) {
+        add("SEC-12", "SEC", "YELLOW", "נמצא שדה בחירת קובץ (<input type=\"file\">)", "ודא שטעינת קובץ מקומי אכן נדרשת ומעובדת בזיכרון המקומי בלבד.", "", "<input type=file>");
+      }
+
+      // --- Basic Accessibility ---
+      allCanvases.forEach((cv, idx) => {
+        const hasFallbackText = (cv.textContent || "").trim().length > 0;
+        const hasAria = !!(cv.getAttribute("aria-label") || cv.getAttribute("aria-labelledby"));
+        if (!hasFallbackText && !hasAria) {
+          add("A11Y-01", "A11Y", "YELLOW", "אלמנט <canvas> ללא חלופה טקסטואלית", "הוסף aria-label וטקסט חלופי או הסבר פדגוגי נגיש בצד הסימולציה.", cv.outerHTML.slice(0, 120), "canvas #" + (idx + 1));
+        }
+      });
+
+      allImgs.forEach((img, idx) => {
+        if (!img.hasAttribute("alt")) {
+          add("A11Y-02", "A11Y", "YELLOW", "תמונה <img> ללא מאפיין alt", 'הוסף תיאור ב-alt="..." או alt="" לתמונה דקורטיבית.', img.outerHTML.slice(0, 120), "img #" + (idx + 1));
+        }
+      });
+
+      doc.querySelectorAll("button").forEach((btn, idx) => {
+        const label = (btn.textContent || "").trim() ||
+          btn.getAttribute("aria-label") ||
+          btn.getAttribute("aria-labelledby") ||
+          btn.getAttribute("title");
+        const imgAlt = Array.from(btn.querySelectorAll("img[alt]")).some((im) => (im.getAttribute("alt") || "").trim().length > 0);
+        const svgTitle = Array.from(btn.querySelectorAll("svg title")).some((t) => (t.textContent || "").trim().length > 0);
+        if (!label && !imgAlt && !svgTitle) {
+          add("A11Y-03", "A11Y", "YELLOW", "כפתור <button> ללא שם נגיש", "כפתור אייקון חייב להכיל aria-label ברור בעברית.", btn.outerHTML.slice(0, 120), "button #" + (idx + 1));
+        }
+      });
+
+      const labelForSet = new Set(Array.from(doc.querySelectorAll("label[for]")).map((l) => l.getAttribute("for")));
+      doc.querySelectorAll("input, select, textarea").forEach((ctrl) => {
+        const t = (ctrl.getAttribute("type") || "").toLowerCase();
+        if (["hidden", "submit", "button", "reset", "image"].includes(t)) return;
+        const hasLabel = (ctrl.id && labelForSet.has(ctrl.id)) ||
+          !!ctrl.closest("label") ||
+          !!ctrl.getAttribute("aria-label") ||
+          !!ctrl.getAttribute("aria-labelledby") ||
+          !!ctrl.getAttribute("title");
+        if (!hasLabel) {
+          add("A11Y-04", "A11Y", "YELLOW", "פקד טופס ללא תווית (label)", "קשר <label for> או הוסף aria-label בעברית.", ctrl.outerHTML.slice(0, 120), "<" + ctrl.localName + ">");
+        }
+      });
+
+      const headings = Array.from(doc.querySelectorAll("h1, h2, h3, h4, h5, h6"));
+      if (headings.length > 0) {
+        if (!doc.querySelector("h1")) {
+          add("A11Y-05", "A11Y", "YELLOW", "חסרה כותרת ראשית <h1>", "מומלץ להתחיל את היררכיית הדף בכותרת <h1> אחת.", "", "כותרות");
+        }
+        let prev = 0;
+        for (const h of headings) {
+          const lvl = parseInt(h.localName[1], 10);
+          if (prev > 0 && lvl > prev + 1) {
+            add("A11Y-05", "A11Y", "YELLOW", "דילוג ברמת כותרת (h" + prev + " אל h" + lvl + ")", "שמור על היררכיה עוקבת לקוראי מסך.", h.textContent, h.localName);
+            break;
+          }
+          prev = lvl;
+        }
+      }
+
+      doc.querySelectorAll("div[onclick], span[onclick], li[onclick], p[onclick], td[onclick]").forEach((node) => {
+        const role = (node.getAttribute("role") || "").toLowerCase();
+        const hasTab = node.hasAttribute("tabindex");
+        if (!((role === "button" || role === "link") && hasTab)) {
+          add("A11Y-06", "A11Y", "YELLOW", "אלמנט לא-סמנטי לחיץ (" + node.localName + "[onclick])", "החלף ל-<button> או הוסף role=\"button\", tabindex=\"0\" ותמיכה ב-Enter/Space.", node.outerHTML.slice(0, 120), "<" + node.localName + ">");
+        }
+      });
+
+      doc.querySelectorAll("[tabindex]").forEach((node) => {
+        const tv = parseInt(node.getAttribute("tabindex"), 10);
+        if (tv > 0) {
+          add("A11Y-08", "A11Y", "YELLOW", "שימוש ב-tabindex חיובי (" + tv + ")", "עלול לשבש את סדר המקלדת הטבעי.", node.outerHTML.slice(0, 100), "<" + node.localName + ">");
+        }
+      });
+
+      const hasMotion = usesRaf || /@keyframes\b|animation\s*:|transition\s*:/i.test(combinedCss);
+      const hasReducedMotion = /prefers-reduced-motion/i.test(combinedCss) || /prefers-reduced-motion/i.test(allCleanJs);
+      if (hasMotion && !hasReducedMotion) {
+        add("A11Y-07", "A11Y", "YELLOW", "אנימציה ללא תמיכה ב-prefers-reduced-motion", "מומלץ לכבד את הגדרת המשתמש להפחתת תנועה.", "", "CSS/JS");
+      }
+
+      if (/outline\s*:\s*(?:none|0(?:\s|;|}|$))/i.test(combinedCss) && !/:focus-visible/i.test(combinedCss)) {
+        add("A11Y-10", "A11Y", "YELLOW", "ביטול מסגרת מיקוד (outline: none/0)", "ללא חלופת :focus-visible לא ניתן לדעת איפה הסמן במקלדת.", "", "CSS");
+      }
+
+      if (allCanvases.length > 0 || allScripts.length > 0) {
+        add("A11Y-09", "A11Y", "INFO", "תזכורת לאימות מקלדת ושינויי מצב", "בסימולציה אינטראקטיבית יש לוודא הפעלה במקלדת (Tab/Enter/חצים), הוראות טקסטואליות ברורות, ושימוש ב-aria-live לעדכון ניקוד או משוב.", "", "בדיקת עשן");
+      }
+
+      // Compute verdict
+      const redCount = findings.filter((f) => f.sev === "RED").length;
+      const yellowCount = findings.filter((f) => f.sev === "YELLOW").length;
+      const infoCount = findings.filter((f) => f.sev === "INFO").length;
+      const status = redCount > 0 ? "RED" : (yellowCount > 0 ? "YELLOW" : "GREEN");
+
+      const hasUnsafeInlineHandlers = findings.some((f) => f.rule === "SEC-10");
+      let cspScriptSrc;
+      if (hasUnsafeInlineHandlers) {
+        cspScriptSrc = "'unsafe-inline'";
+      } else if (executableInlineScriptCount === 0) {
+        cspScriptSrc = "'none'";
+      } else if (scriptHashes.length === executableInlineScriptCount) {
+        cspScriptSrc = scriptHashes.map((h) => "'" + h + "'").join(" ");
+      } else {
+        cspScriptSrc = "'unsafe-inline'";
+      }
+      const recommendedCsp =
+        "default-src 'none'; " +
+        "script-src " + cspScriptSrc + "; " +
+        "style-src 'unsafe-inline'; " +
+        "img-src data:; " +
+        "font-src data:; " +
+        "connect-src 'none'; " +
+        "base-uri 'none'; " +
+        "form-action 'none'; " +
+        "frame-ancestors " + "https://" + "*.education.gov.il;";
+
+      return {
+        ruleVersion: RULE_VERSION,
+        scannedAt: new Date().toISOString(),
+        fileName: file.name,
+        fileSize: file.size,
+        lineCount: normalizedRaw.split("\n").length,
+        hasBom,
+        sha256: fileHash,
+        scriptCount: allScripts.length,
+        svgCount: allSvgs.length,
+        canvasCount: allCanvases.length,
+        status,
+        counts: { red: redCount, yellow: yellowCount, info: infoCount, total: findings.length },
+        scriptHashes,
+        recommendedCsp,
+        findings
+      };
+    }
+
+    function checkCssChunk(css, loc, add) {
+      let m;
+      const importRe = /@import\s+(?:url\(\s*)?(?:"([^"]+)"|'([^']+)'|([^'")\s;]+))/gi;
+      while ((m = importRe.exec(css)) !== null) {
+        const target = (m[1] || m[2] || m[3] || "").trim();
+        if (isExternalUrl(target)) {
+          add("NET-02", "NET", "RED", "טעינת CSS חיצונית (@import)", "אסור לטעון קבצי עיצוב או גופנים מהאינטרנט.", m[0], loc);
+        } else {
+          add("NET-02", "NET", "YELLOW", "שימוש ב-@import בתוך CSS", "מומלץ להטמיע את חוקי העיצוב ישירות ללא @import.", m[0], loc);
+        }
+      }
+
+      const anyUrlRe = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi;
+      while ((m = anyUrlRe.exec(css)) !== null) {
+        const target = (m[1] !== undefined ? m[1] : (m[2] !== undefined ? m[2] : (m[3] || ""))).trim();
+        if (!target) continue;
+        if (isDangerousScheme(target)) {
+          add("SEC-15", "SEC", "RED", "סכימה מסוכנת ב-CSS url()", "אסור להשתמש בסכימות קוד בתוך CSS.", m[0], loc);
+        } else if (isExternalUrl(target)) {
+          add("NET-02", "NET", "RED", "משאב חיצוני ב-CSS url()", "יש להשתמש בגופני מערכת או בתמונת data URI מקומית.", m[0], loc);
+        } else if (/^data:image\/svg\+xml/i.test(target)) {
+          inspectSvgDataUri(target, loc, add);
+        } else if (!isAllowedInlineUrl(target)) {
+          add("PKG-06", "PKG", "RED", "הפניה לקובץ חיצוני יחסי ב-CSS url()", "הקובץ אינו עצמאי ויחפש קובץ נפרד בשרת.", m[0], loc);
+        }
+      }
+
+      if (/expression\s*\(/i.test(css)) {
+        add("SEC-01", "SEC", "RED", "שימוש ב-CSS expression() מסוכן", "מנגנון הרצת קוד ישן בתוך CSS.", "expression(", loc);
+      }
+    }
+
+    function inspectSvgElement(svg, loc, add, opts) {
+      const skipA11y = !!(opts && opts.skipA11y);
+      svg.querySelectorAll("script").forEach((s) => {
+        add("SVG-01", "SVG", "RED", "תגית script בתוך SVG", "וקטור XSS מוכר — יש להסיר לחלוטין.", s.outerHTML.slice(0, 120), loc);
+      });
+      const descendants = [svg, ...Array.from(svg.querySelectorAll("*"))];
+      for (const node of descendants) {
+        for (const attr of Array.from(node.attributes)) {
+          const an = attr.name.toLowerCase();
+          const av = (attr.value || "").trim();
+          if (an.startsWith("on")) {
+            add("SVG-02", "SVG", "RED", "מטפל אירוע " + attr.name + " בתוך SVG", "אסור בקובץ סימולציה — יש להעביר ל-JS חיצוני עם addEventListener.", node.localName + " " + an, loc);
+          }
+          if ((an === "href" || an === "xlink:href") && av) {
+            if (isDangerousScheme(av)) {
+              add("SVG-03", "SVG", "RED", "קישור מסוכן בתוך SVG", "נמצאה סכימת קוד מסוכנת.", an + "=" + av, loc);
+            } else if (isExternalUrl(av)) {
+              add("SVG-03", "SVG", "RED", "קישור חיצוני בתוך SVG", "טעינת משאב חיצוני אסורה ב-SVG.", av, loc);
+            } else if (/^data:image\/svg\+xml/i.test(av)) {
+              inspectSvgDataUri(av, loc + " <" + node.localName + ">", add);
+            } else if (!isAllowedInlineUrl(av)) {
+              add("PKG-06", "PKG", "RED", "הפניה לקובץ חיצוני יחסי בתוך SVG", "הקובץ אינו עצמאי ויחפש קובץ נפרד בשרת.", an + "=" + av, loc);
+            }
+          }
+        }
+        const tag = node.localName.toLowerCase();
+        if (tag === "foreignobject") {
+          add("SVG-04", "SVG", "YELLOW", "אלמנט <foreignObject> בתוך SVG", "מאפשר קינון HTML בתוך SVG ודורש בדיקה ידנית.", node.outerHTML.slice(0, 120), loc);
+        }
+        if (tag === "animate" || tag === "set" || tag === "animatetransform") {
+          const targetAttr = (node.getAttribute("attributeName") || "").toLowerCase();
+          if (targetAttr === "href" || targetAttr === "xlink:href" || targetAttr.startsWith("on")) {
+            add("SVG-06", "SVG", "RED", "אנימציית SVG שמשנה מאפיין רגיש (" + targetAttr + ")", "וקטור עקיפה ידוע ב-SVG.", node.outerHTML.slice(0, 120), loc);
+          }
+        }
+        if (tag === "style") {
+          checkCssChunk(stripCssComments(node.textContent || ""), loc + " <style>", add);
+        }
+      }
+      if (!skipA11y) {
+        const hidden = (svg.getAttribute("aria-hidden") || "").toLowerCase() === "true";
+        const role = (svg.getAttribute("role") || "").toLowerCase();
+        const hasName = !!svg.getAttribute("aria-label") ||
+          !!svg.getAttribute("aria-labelledby") ||
+          Array.from(svg.querySelectorAll("title")).some((t) => (t.textContent || "").trim().length > 0);
+        if (!hidden && role !== "presentation" && !hasName) {
+          add("SVG-07", "SVG", "YELLOW", "SVG ללא שם נגיש (<title> או aria-label)", "אם הוא דקורטיבי בלבד, הוסף aria-hidden=\"true\".", svg.outerHTML.slice(0, 100), loc);
+        }
+      }
+    }
+
+    function inspectSvgDataUri(uri, loc, add) {
+      const decoded = decodeSvgDataUri(uri);
+      if (!decoded) {
+        add("SVG-05", "SVG", "YELLOW", "תמונת data:image/svg+xml שלא ניתן לפענח", "מומלץ להטמיע כ-SVG גלוי לצורך שקיפות וסריקה.", uri.slice(0, 80), loc);
+        return;
+      }
+      const temp = [];
+      const tempAdd = (...args) => temp.push(args);
+      const svgDoc = new DOMParser().parseFromString(decoded, "image/svg+xml");
+      const rootSvg = svgDoc.querySelector("svg");
+      if (rootSvg) {
+        inspectSvgElement(rootSvg, loc + " (SVG מוטמע)", tempAdd, { skipA11y: true });
+      } else {
+        const htmlSvg = new DOMParser().parseFromString(decoded, "text/html").querySelector("svg");
+        if (htmlSvg) inspectSvgElement(htmlSvg, loc + " (SVG מוטמע)", tempAdd, { skipA11y: true });
+      }
+      if (temp.length) {
+        for (const args of temp) add(...args);
+      } else {
+        add("SVG-05", "SVG", "INFO", "נמצא SVG מוטמע ב-data URI (נבדק, ללא ממצאים)", "לידיעה בלבד.", "", loc);
+      }
+    }
+
+    function maskJsStringsAndRegex(code, keepStrings) {
+      let out = "";
+      let i = 0;
+      const n = code.length;
+      let prevToken = "op";
+      const templateStack = [];
+
+      const REGEX_KEYWORDS = new Set([
+        "return", "throw", "case", "in", "instanceof", "typeof",
+        "void", "delete", "new", "of", "yield", "await", "else", "do"
+      ]);
+
+      function scanTemplateBody() {
+        while (i < n) {
+          const c = code[i];
+          if (c === "\\" && i + 1 < n) {
+            const nxt = code[i + 1];
+            out += keepStrings ? c : (c === "\n" ? "\n" : " ");
+            out += keepStrings ? nxt : (nxt === "\n" ? "\n" : " ");
+            i += 2;
+          } else if (c === "`") {
+            out += keepStrings ? c : " ";
+            i++;
+            prevToken = "expr_end";
+            return;
+          } else if (c === "$" && i + 1 < n && code[i + 1] === "{") {
+            out += keepStrings ? "${" : "  ";
+            i += 2;
+            templateStack.push(0);
+            prevToken = "op";
+            return;
+          } else {
+            out += keepStrings ? c : (c === "\n" ? "\n" : " ");
+            i++;
+          }
+        }
+      }
+
+      while (i < n) {
+        const ch = code[i];
+        const next = i + 1 < n ? code[i + 1] : "";
+
+        if (templateStack.length > 0 && ch === "{") {
+          templateStack[templateStack.length - 1]++;
+          out += ch;
+          prevToken = "op";
+          i++;
+          continue;
+        }
+        if (templateStack.length > 0 && ch === "}") {
+          if (templateStack[templateStack.length - 1] > 0) {
+            templateStack[templateStack.length - 1]--;
+            out += ch;
+            prevToken = "expr_end";
+            i++;
+          } else {
+            templateStack.pop();
+            out += keepStrings ? "}" : " ";
+            i++;
+            scanTemplateBody();
+          }
+          continue;
+        }
+
+        if (ch === "'" || ch === '"') {
+          const quote = ch;
+          out += keepStrings ? ch : " ";
+          i++;
+          while (i < n) {
+            const c = code[i];
+            if (c === "\\" && i + 1 < n) {
+              const nxt = code[i + 1];
+              out += keepStrings ? c : (c === "\n" ? "\n" : " ");
+              out += keepStrings ? nxt : (nxt === "\n" ? "\n" : " ");
+              i += 2;
+            } else {
+              out += keepStrings ? c : (c === "\n" ? "\n" : " ");
+              i++;
+              if (c === quote || c === "\n") break;
+            }
+          }
+          prevToken = "expr_end";
+        } else if (ch === "`") {
+          out += keepStrings ? ch : " ";
+          i++;
+          scanTemplateBody();
+        } else if (ch === "/" && prevToken === "op") {
+          out += " ";
+          i++;
+          let inClass = false;
+          while (i < n) {
+            const c = code[i];
+            if (c === "\\" && i + 1 < n) {
+              const nxt = code[i + 1];
+              out += " ";
+              out += (nxt === "\n" ? "\n" : " ");
+              i += 2;
+            } else {
+              out += (c === "\n" ? "\n" : " ");
+              i++;
+              if (c === "[") inClass = true;
+              else if (c === "]") inClass = false;
+              else if (c === "/" && !inClass) break;
+              else if (c === "\n") break;
+            }
+          }
+          while (i < n && /[a-z]/i.test(code[i])) { out += " "; i++; }
+          prevToken = "expr_end";
+        } else if ((ch === "+" && next === "+") || (ch === "-" && next === "-")) {
+          out += ch + next;
+          prevToken = "expr_end";
+          i += 2;
+        } else if (/[A-Za-z_$]/.test(ch)) {
+          const start = i;
+          while (i < n && /[A-Za-z0-9_$]/.test(code[i])) i++;
+          const word = code.slice(start, i);
+          out += word;
+          prevToken = REGEX_KEYWORDS.has(word) ? "op" : "expr_end";
+        } else if (/[0-9]/.test(ch)) {
+          const start = i;
+          while (i < n && /[0-9a-fA-FxXoObBn._]/.test(code[i])) i++;
+          out += code.slice(start, i);
+          prevToken = "expr_end";
+        } else {
+          out += ch;
+          if (!/\s/.test(ch)) {
+            if (ch === ")" || ch === "]" || ch === "}") prevToken = "expr_end";
+            else prevToken = "op";
+          }
+          i++;
+        }
+      }
+      return out;
+    }
+
+    function checkJsRules(clean, rawJs, label, add) {
+      const masked = maskJsStringsAndRegex(clean, false);
+      const withStrings = maskJsStringsAndRegex(clean, true);
+      const patterns = [
+        { rule: "NET-03", cat: "NET", sev: "RED", re: /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|importScripts|RTCPeerConnection)\b/g, title: "API לקריאת רשת או תקשורת חיצונית", detail: "סימולציה במסלול המהיר אינה רשאית לבצע תקשורת רשת." },
+        { rule: "NET-03", cat: "NET", sev: "RED", re: /\bnavigator\s*\.\s*sendBeacon\b/g, title: "שימוש ב-navigator.sendBeacon", detail: "API לשליחת מידע לשרת חיצוני." },
+        { keepStrings: true, rule: "NET-03", cat: "NET", sev: "RED", re: /\bimport\s*\(\s*['"`](?:https?:|\/\/)/g, title: "טעינת מודול דינמי (import) מרשת", detail: "אסור לטעון קוד מרשת חיצונית." },
+
+        { rule: "SEC-01", cat: "SEC", sev: "RED", re: /\beval\s*\(|\bnew\s+Function\s*\(|\bFunction\s*\(/g, title: "הרצת קוד דינמית (eval / Function)", detail: "אסור בקובץ סימולציה מאושר." },
+        { keepStrings: true, rule: "SEC-01", cat: "SEC", sev: "RED", re: /\b(?:window|globalThis|self)\s*\[\s*['"`](?:eval|Function)['"`]\s*\]/g, title: "הרצת קוד דינמית עקיפה (window['eval']/Function)", detail: "אסור בקובץ סימולציה מאושר." },
+        { keepStrings: true, rule: "SEC-01", cat: "SEC", sev: "RED", re: /\bcreateElement\s*\(\s*['"`]script['"`]\s*\)/gi, title: "יצירת תגית script דינמית", detail: "עוקף את בקרת הקוד וה-CSP." },
+        { keepStrings: true, rule: "SEC-02", cat: "SEC", sev: "RED", re: /\b(?:setTimeout|setInterval)\s*\(\s*['"`]/g, title: "העברת מחרוזת ל-setTimeout/setInterval", detail: "פועל כמו eval; העבר פונקציה במקום מחרוזת." },
+        { rule: "SEC-03", cat: "SEC", sev: "RED", re: /\bdocument\s*\.\s*(?:cookie|domain)\b|\bwindow\s*\.\s*(?:parent|top|opener)\b|\b(?:top|parent)\s*\.\s*location\b/g, title: "גישה לעוגיות או לחלון האב (יציאה מארגז חול)", detail: "מנסה לגשת להקשר שמחוץ ל-iframe המבודד." },
+        { rule: "SEC-03", cat: "SEC", sev: "YELLOW", re: /\bpostMessage\s*\(/g, title: "שימוש ב-postMessage", detail: "ודא שאינו נדרש ומעוגן ליעד בטוח (לא '*' אם קיימים נתונים רגישים)." },
+        { rule: "SEC-16", cat: "SEC", sev: "YELLOW", re: /\b(?:window|document|self)\s*\.\s*location\s*(?:\.\s*href\s*)?=(?!=)|\blocation\s*\.\s*(?:assign|replace)\s*\(|\blocation\s*\.\s*href\s*=(?!=)|(?:^|[;{}\n])\s*location\s*=(?!=)/g, title: "ניווט או הפניה יזומה דרך location", detail: "ניווט של ה-iframe עלול לעקוף connect-src 'none' או לשבור את ההטמעה; ודא שאין הפניה החוצה או הוצאת מידע בכתובת." },
+
+        { rule: "SEC-04", cat: "SEC", sev: "RED", re: /\bdocument\s*\.\s*(?:write|writeln)\s*\(/g, title: "שימוש ב-document.write/writeln", detail: "מסוכן ומיושן — החלף בעדכון DOM מבוקר (textContent / createElement)." },
+        { rule: "SEC-04", cat: "SEC", sev: "YELLOW", re: /\.(?:innerHTML|outerHTML)\s*=|\binsertAdjacentHTML\s*\(/g, title: "הזרקת HTML דינמית (innerHTML ודומיו)", detail: "יש לוודא שאין הזרקת קלט משתמש לא מנוקה; עדיף textContent." },
+
+        { rule: "SEC-05", cat: "SEC", sev: "YELLOW", re: /\b(?:localStorage|sessionStorage|indexedDB)\b|\bcaches\s*\.\s*open\b/g, title: "שימוש באחסון מקומי בדפדפן", detail: "תחת iframe sandbox=\"allow-scripts\" ללא allow-same-origin תיזרק שגיאת SecurityError אלא אם עטוף ב-try/catch." },
+        { rule: "SEC-07", cat: "SEC", sev: "YELLOW", re: /\bnavigator\s*\.\s*(?:geolocation|mediaDevices|clipboard)\b|\bgetUserMedia\b|\b(?:webkit)?SpeechRecognition\b|\bNotification\b|\bwindow\s*\.\s*open\s*\(/g, title: "גישה ליכולת דפדפן רגישה או פתיחת חלון", detail: "אמת צורך פדגוגי ותקינות תחת הגבלות sandbox." },
+        { keepStrings: true, rule: "SEC-08", cat: "SEC", sev: "RED", re: /['"`]\s*(?:javascript:|vbscript:|data:text\/html|data:application\/xhtml\+xml)/gi, title: "מחרוזת סכימת קוד בקוד", detail: "וקטור הזרקת קוד אסור." },
+        { keepStrings: true, rule: "SEC-08", cat: "SEC", sev: "RED", re: /new\s+Blob\s*\([^)]*text\/html/gi, title: "יצירת Blob מסוג text/html", detail: "עלול לשמש ליצירת דף נפרד ועוקף CSP." },
+        { rule: "SEC-11", cat: "SEC", sev: "RED", re: /\bnew\s+(?:Shared)?Worker\s*\(|\bnavigator\s*\.\s*serviceWorker\b/g, title: "שימוש ב-Worker / Service Worker", detail: "אינו מתאים לסימולציה סטטית מבודדת." },
+
+        { rule: "SEC-06", cat: "SEC", sev: "YELLOW", re: /\b(?:atob|btoa)\s*\(/g, title: "קידוד/פענוח Base64 בקוד (atob/btoa)", detail: "סוקר אבטחה יוודא שלא מדובר בהסתרת תוכן או קוד." },
+        { keepStrings: true, rule: "SEC-06", cat: "SEC", sev: "YELLOW", re: /(?:\\x[0-9a-fA-F]{2}){6,}|(?:\\u[0-9a-fA-F]{4}){6,}/g, title: "רצף ארוך של תווי escape (\\x / \\u)", detail: "חשד לטשטוש קוד — נדרש אימות אנושי." },
+        { rule: "SEC-06", cat: "SEC", sev: "YELLOW", re: /String\s*\.\s*fromCharCode\s*\((?:[^)]*,){4,}[^)]*\)/g, title: "בניית מחרוזת מרובת תווים עם fromCharCode", detail: "נפוץ בקוד מטושטש — מומלץ להחליף בטקסט קריא." }
+      ];
+
+      for (const p of patterns) {
+        const seenLines = new Set();
+        let m;
+        const haystack = p.keepStrings ? withStrings : masked;
+        p.re.lastIndex = 0;
+        while ((m = p.re.exec(haystack)) !== null) {
+          const line = getLineNumber(clean, m.index);
+          if (seenLines.has(line)) continue;
+          seenLines.add(line);
+          if (seenLines.size > 5) {
+            add(p.rule, p.cat, p.sev, p.title + " (מופעים נוספים הושמטו)", p.detail, "", label);
+            break;
+          }
+          const lineTxt = rawJs.split("\n")[line - 1] || m[0];
+          add(p.rule, p.cat, p.sev, p.title, p.detail, lineTxt, label + " · שורה " + line);
+        }
+      }
+
+      // Combination check: location.search/hash + innerHTML -> upgrade warning
+      if (/\b(?:location\s*\.\s*(?:search|hash)|URLSearchParams)\b/.test(masked) && /\.(?:innerHTML|outerHTML)\s*=/.test(masked)) {
+        add("SEC-04", "SEC", "RED", "שילוב פרמטרי כתובת (location.search/hash) עם innerHTML", "סיכון גבוה ל-DOM XSS. יש להשתמש ב-textContent או להסיר קריאה מפרמטרי URL.", "", label);
+      }
+
+      // Long opaque base64 check (runs on withStrings so actual string literals are scanned)
+      const stripped = stripKnownBinaryDataUris(withStrings);
+      const b64Matches = stripped.match(/[A-Za-z0-9+/]{400,}={0,2}/g) || [];
+      if (b64Matches.length > 0) {
+        add("SEC-06", "SEC", "YELLOW", "מחרוזת Base64/ארוכה חשודה (" + b64Matches[0].length + " תווים)", "אינה נראית כתמונה או אודיו סטנדרטיים — דרושה בחינת סוקר.", b64Matches[0].slice(0, 90), label);
+      }
+    }
+
+    function buildClaudeFixPrompt(report) {
+      const actionable = report.findings.filter((f) => f.sev === "RED" || f.sev === "YELLOW");
+      if (actionable.length === 0) {
+        return "הקובץ " + report.fileName + " עבר את כל הבדיקות האוטומטיות ללא ממצאים אדומים או צהובים.";
+      }
+      const lines = [
+        "תקן את קובץ הסימולציה המצורף כך שיעמוד במלואו במסלול המהיר של קובץ HTML יחיד, עצמאי ומבודד (ללא קריאות רשת, ללא CDNs, ללא סקריפטים מסוכנים, בעברית RTL ונגיש בסיסית).",
+        "שמור על כל הפונקציונליות והעיצוב הלימודי של הסימולציה והחזר קובץ HTML יחיד מתוקן ושלם בלבד.",
+        "",
+        "להלן הממצאים מהסורק האוטומטי לטיפול:"
+      ];
+      actionable.forEach((f, idx) => {
+        lines.push((idx + 1) + ". [" + f.sev + " | " + f.rule + "] " + f.title + (f.location ? " (" + f.location + ")" : "") + " — " + f.detail);
+      });
+      lines.push("", "דרישות חובה נוספות: החלף גופני רשת בגופני מערכת בעברית, הסר אירועי onclick מתוך HTML לטובת addEventListener, עטוף שימוש ב-localStorage ב-try/catch או הסר אותו, והוסף prefers-reduced-motion ושמות נגישים לכפתורים ול-canvas/SVG.");
+      return lines.join("\n");
+    }
+
+    function buildTextReport(report) {
+      const out = [
+        "דוח סריקת שער לסימולציית HTML (גרסת כללים " + report.ruleVersion + ")",
+        "תאריך: " + report.scannedAt,
+        "קובץ: " + report.fileName + " (" + formatBytes(report.fileSize) + ", " + report.lineCount + " שורות)",
+        "SHA-256: " + report.sha256,
+        "תוצאה: " + (report.status === "GREEN" ? "ירוק — מוכן לבדיקת עשן" : report.status === "YELLOW" ? "צהוב — לבחינה ממוקדת" : "אדום — נחסם לתיקון"),
+        "סיכום: אדום=" + report.counts.red + ", צהוב=" + report.counts.yellow + ", מידע=" + report.counts.info,
+        "CSP מומלץ: " + report.recommendedCsp,
+        "",
+        "ממצאים:"
+      ];
+      report.findings.forEach((f, i) => {
+        out.push((i + 1) + ". [" + f.sev + "] " + f.rule + " | " + f.title + (f.location ? " (" + f.location + ")" : ""));
+        if (f.detail) out.push("   " + f.detail);
+        if (f.snippet) out.push("   > " + f.snippet);
+      });
+      return out.join("\n");
+    }
+
+    function renderReport(report) {
+      currentReport = report;
+      $("results").classList.remove("hidden");
+
+      const vbox = $("verdictBox");
+      vbox.className = "verdict " + report.status.toLowerCase();
+      if (report.status === "GREEN") {
+        $("verdictTitle").textContent = "ירוק — מוכן לבדיקת עשן אנושית";
+        $("verdictDesc").textContent = "לא נמצאו ממצאים חוסמים או אזהרות שדורשות טיפול טכני לפני הגשה.";
+      } else if (report.status === "YELLOW") {
+        $("verdictTitle").textContent = "צהוב — דרושה בחינה ממוקדת או תיקונים קלים";
+        $("verdictDesc").textContent = "לא נמצאו ממצאים אדומים חוסמים, אך זוהו " + report.counts.yellow + " דגלי אבטחה/נגישות/תאימות.";
+      } else {
+        $("verdictTitle").textContent = "אדום — נחסם לתיקון לפני הגשה";
+        $("verdictDesc").textContent = "זוהו " + report.counts.red + " ממצאים חוסמים. השתמש בכפתור פרומפט התיקון להדבקה בקלוד או קנבס.";
+      }
+
+      const stats = [
+        ["משקל קובץ", formatBytes(report.fileSize)],
+        ["שורות קוד", String(report.lineCount)],
+        ["ממצאים אדומים", String(report.counts.red)],
+        ["ממצאים צהובים", String(report.counts.yellow)],
+        ["סקריפטים / SVG / Canvas", report.scriptCount + " / " + report.svgCount + " / " + report.canvasCount]
+      ];
+      const sg = $("statsGrid");
+      sg.textContent = "";
+      for (const [lbl, val] of stats) {
+        sg.appendChild(el("div", { className: "stat" }, [
+          el("div", { className: "stat-label", text: lbl }),
+          el("div", { className: "stat-val", text: val })
+        ]));
+      }
+
+      $("fileMetaLabel").textContent = report.fileName + " (" + formatBytes(report.fileSize) + (report.hasBom ? ", כולל UTF-8 BOM" : "") + ")";
+      $("sha256Box").textContent = report.sha256;
+      $("cspBox").textContent = "Content-Security-Policy: " + report.recommendedCsp;
+
+      $("cntAll").textContent = String(report.counts.total);
+      $("cntRed").textContent = String(report.counts.red);
+      $("cntYellow").textContent = String(report.counts.yellow);
+      $("cntInfo").textContent = String(report.counts.info);
+
+      renderFindings();
+    }
+
+    function renderFindings() {
+      if (!currentReport) return;
+      const cat = $("catFilter").value;
+      const list = $("findingsList");
+      list.textContent = "";
+
+      const order = { RED: 0, YELLOW: 1, INFO: 2 };
+      const filtered = currentReport.findings
+        .filter((f) => (activeSev === "ALL" || f.sev === activeSev) && (cat === "ALL" || f.cat === cat))
+        .sort((a, b) => order[a.sev] - order[b.sev]);
+
+      if (filtered.length === 0) {
+        list.appendChild(el("p", { className: "note", text: "אין ממצאים התואמים לסינון הנוכחי." }));
+        return;
+      }
+
+      for (const f of filtered) {
+        const children = [
+          el("div", { className: "finding-head" }, [
+            el("span", { className: "pill " + f.sev, text: SEV_LABELS[f.sev] }),
+            el("span", { className: "pill rule", text: f.rule }),
+            el("span", { className: "pill", text: CAT_LABELS[f.cat] || f.cat }),
+            f.location ? el("span", { className: "note", style: "margin:0;", text: f.location }) : null
+          ]),
+          el("div", { className: "finding-msg", text: f.title }),
+          el("div", { className: "finding-detail", text: f.detail })
+        ];
+        if (f.snippet) {
+          children.push(el("div", { className: "snippet mono", text: f.snippet }));
+        }
+        list.appendChild(el("article", { className: "finding " + f.sev }, children));
+      }
+    }
+
+    async function handleFile(file) {
+      if (!file) return;
+      const errBox = $("fileError");
+      if (!/\.html?$/i.test(file.name) && file.type !== "text/html") {
+        const msg = "הקובץ \"" + file.name + "\" אינו קובץ HTML. בחרו קובץ עם סיומת .html או .htm.";
+        errBox.textContent = msg;
+        errBox.classList.remove("hidden");
+        showToast(msg);
+        return;
+      }
+      errBox.textContent = "";
+      errBox.classList.add("hidden");
+      const report = await scanHtmlFile(file);
+      renderReport(report);
+      showToast("הסריקה הושלמה");
+    }
+
+    // Events
+    const dz = $("dropzone");
+    const fi = $("fileInput");
+    fi.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+      fi.value = "";
+    });
+    dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+    dz.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dz.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+    });
+
+    document.querySelectorAll(".filters button[data-sev]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filters button[data-sev]").forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
+        btn.classList.add("active");
+        btn.setAttribute("aria-pressed", "true");
+        activeSev = btn.getAttribute("data-sev");
+        renderFindings();
+      });
+    });
+    $("catFilter").addEventListener("change", renderFindings);
+
+    $("copyHashBtn").addEventListener("click", () => {
+      if (currentReport && currentReport.sha256) copyText(currentReport.sha256);
+    });
+    $("copyCspBtn").addEventListener("click", () => {
+      if (currentReport) copyText("Content-Security-Policy: " + currentReport.recommendedCsp);
+    });
+    $("copyFixBtn").addEventListener("click", () => {
+      if (currentReport) copyText(buildClaudeFixPrompt(currentReport));
+    });
+    $("exportJsonBtn").addEventListener("click", () => {
+      if (!currentReport) return;
+      const base = currentReport.fileName.replace(/\.html?$/i, "");
+      downloadFile(base + "-scan-report.json", JSON.stringify(currentReport, null, 2), "application/json;charset=utf-8");
+    });
+    $("exportTxtBtn").addEventListener("click", () => {
+      if (!currentReport) return;
+      const base = currentReport.fileName.replace(/\.html?$/i, "");
+      downloadFile(base + "-scan-report.txt", buildTextReport(currentReport), "text/plain;charset=utf-8");
+    });
+    $("rescanBtn").addEventListener("click", () => fi.click());
+
+    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      document.documentElement.setAttribute("data-theme", "dark");
+      $("themeBtn").textContent = "מצב בהיר";
+    }
+    $("themeBtn").addEventListener("click", () => {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+      $("themeBtn").textContent = dark ? "מצב כהה" : "מצב בהיר";
+    });
+  })();
+  </script>
+</body>
+</html>
