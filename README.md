@@ -13,13 +13,13 @@
 
 ---
 
-## מה הכלי בודק? (גרסת כללים 1.2.0)
+## מה הכלי בודק? (גרסת כללים 1.3.0)
 
 | קטגוריה | מזהי כללים | עיקרי הבדיקה |
 | :--- | :--- | :--- |
-| **מבנה וגודל (`PKG`)** | `PKG-01` – `PKG-07` | מגבלת משקל (אזהרה מעל 2MB, חסימה מעל 5MB), הצהרת `<!DOCTYPE html>`, חסימת `iframe`/`object`/`embed`, זיהוי הפניות לקבצים יחסיים (HTML, `srcset`, CSS, SVG) והערת מטא-דאטה. |
-| **קריאות חיצוניות (`NET`)** | `NET-01` – `NET-06` | חסימת משאבים חיצוניים (CDNs, גופני רשת, תמונות), `@import` ו-`url()`, חסימת APIs לרשת (`fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `import()`), כתובות ב-JS (עם רשימת היתר למרחבי שמות W3C), קישורי `<a>` פסיביים וכתובות בהערות. |
-| **סקריפטים ובידוד (`SEC`)** | `SEC-01` – `SEC-16` | חסימת הרצה דינמית (`eval`, `new Function`, `window['eval']`, יצירת `<script>`), `setTimeout/setInterval` עם מחרוזת, ניסיונות יציאה מארגז חול (`document.cookie`, `window.parent/top`), `document.write`, שילוב `location.search` + `innerHTML`, סכימות מסוכנות (`javascript:`, `data:text/html`, `Blob` HTML), `Worker`, הפניות `location.assign/replace`, אינדיקציות לטשטוש (`atob`, רצפי `\x`/`\u`, `fromCharCode`, Base64 ארוך), אחסון מקומי (`localStorage`), רמזי PII ומטפלי `on*` אינליין. |
+| **מבנה וגודל (`PKG`)** | `PKG-01` – `PKG-07` | מגבלת משקל (אזהרה מעל 2MB, חסימה מעל 5MB), הצהרת `<!DOCTYPE html>`, חסימת `iframe`/`object`/`embed`, זיהוי הפניות לקבצים יחסיים (HTML, `srcset`, CSS, SVG) חסימת `meta refresh` והערת מטא-דאטה. |
+| **קריאות חיצוניות (`NET`)** | `NET-01` – `NET-07` | חסימת משאבים חיצוניים (CDNs, גופני רשת, תמונות), `@import` ו-`url()`, חסימת APIs לרשת (`fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `import()`), כתובות ב-JS (עם רשימת היתר למרחבי שמות W3C), מעבר שני על קוד לא ממוסך (`NET-07`), קישורי `<a>` פסיביים וכתובות בהערות. |
+| **סקריפטים ובידוד (`SEC`)** | `SEC-01` – `SEC-20` | חסימת הרצה דינמית (`eval`, `new Function`, `window['eval']`, יצירת `<script>`), `setTimeout/setInterval` עם מחרוזת, ניסיונות יציאה מארגז חול (`document.cookie`, `window.parent/top`), `document.write`, שילוב `location.search` + `innerHTML`, סכימות מסוכנות (`javascript:`, `data:text/html`, `Blob` HTML), `Worker`, חסימת ניווט דרך `location`, גישה עקיפה בשרשור מחרוזות ו-`constructor`, קישורים שנוצרים מקוד, `new Image`, אינדיקציות לטשטוש (`atob`, רצפי `\x`/`\u`, `fromCharCode`, Base64 ארוך), אחסון מקומי (`localStorage`), רמזי PII וחסימת מטפלי `on*` אינליין. |
 | **אבטחת SVG (`SVG`)** | `SVG-01` – `SVG-07` | חסימת `<script>`, מאפייני `on*`, קישורים חיצוניים/מסוכנים ואנימציות `href`/`on*` ב-SVG, זיהוי `<foreignObject>`, פענוח וסריקה רקורסיבית של `data:image/svg+xml`, ונגישות בסיסית ל-SVG גלוי. |
 | **עברית ותאימות (`RTL`)** | `RTL-01` – `RTL-05` | בדיקת `lang="he"`, `dir="rtl"`, `meta charset="utf-8"`, `meta viewport` וכותרת `<title>`. |
 | **נגישות בסיסית (`A11Y`)** | `A11Y-01` – `A11Y-10` | חלופה ל-`<canvas>`, מאפייני `alt`, שמות נגישים לכפתורים, תוויות (`label`) לפקדים, היררכיית כותרות (`h1`), אלמנטים לא-סמנטיים לחיצים, `prefers-reduced-motion`, `tabindex` חיובי ו-`outline: none` ללא `:focus-visible`. |
@@ -28,13 +28,13 @@
 
 ## מודל ההכרעה והפלטים
 
-* 🟢 **ירוק — מוכן לבדיקת עשן אנושית:** 0 ממצאים אדומים ו-0 צהובים.
+* 🟢 **ירוק — לא נמצאו דגלים אוטומטיים:** 0 ממצאים אדומים ו-0 צהובים. **זה אינו אישור אבטחה.**
 * 🟡 **צהוב — בחינה ממוקדת / תיקונים קלים:** 0 ממצאים אדומים, אך קיימים דגלי אבטחה, תאימות או נגישות לבדיקה.
 * 🔴 **אדום — נחסם לתיקון לפני הגשה:** קיים לפחות ממצא חוסם אחד.
 
 בסיום כל סריקה הכלי מפיק:
 1. **טביעת אצבע `SHA-256`** של הקובץ לרישום שלמות ובקרת גרסאות.
-2. **כותרת `Content-Security-Policy` מומלצת לשרת**, כולל חישוב אוטומטי של גיבובי `sha256-...` לכל `<script>` אינליין (או `script-src 'none'` כאשר אין סקריפטים).
+2. **כותרת `Content-Security-Policy` מומלצת לשרת**, כולל חישוב אוטומטי של גיבובי `sha256-...` לכל `<script>` אינליין (או `script-src 'none'` כאשר אין סקריפטים), כולל `sandbox allow-scripts` וללא `'unsafe-inline'` לסקריפטים.
 3. **פרומפט תיקון מוכן להעתקה** — להדבקה ישירה חזרה ב-Claude או ב-Gemini Canvas לתיקון מהיר של הממצאים.
 4. **ייצוא דוח** בפורמט `JSON` או טקסט (`TXT`).
 
@@ -42,17 +42,17 @@
 
 ## שימוש מהיר
 
-1. הורידו את הקובץ `html-simulation-scanner-v1.2.html` (או פתחו את הגרסה הפרוסה ב-GitHub Pages / Netlify).
+1. הורידו את הקובץ `index.html` (או פתחו את הגרסה הפרוסה ב-GitHub Pages / Netlify).
 2. פתחו אותו בדפדפן (Chrome / Edge / Safari / Firefox).
 3. גררו קובץ סימולציה `.html` לאזור הסריקה או לחצו על **״בחירת קובץ מהמכשיר״**.
 
 ### ארכיטקטורת הטמעה מומלצת לסימולציות מאושרות
 
-הסריקה הסטטית היא שכבת סינון ראשונה בלבד ונועדה לפעול יחד עם בידוד ברמת התשתית:
+הסריקה הסטטית ניתנת לעקיפה. היא שכבת סינון ראשונה בלבד ונועדה לפעול יחד עם בידוד ברמת התשתית:
 
 ```html
 <iframe
-  src="[https://static-sandbox.example.gov.il/sim-id/index.html](https://static-sandbox.example.gov.il/sim-id/index.html)"
+  src="https://static-sandbox.example.gov.il/sim-id/index.html"
   sandbox="allow-scripts"
   referrerpolicy="no-referrer"
   loading="lazy"
@@ -61,7 +61,15 @@
 ```
 
 * אירוח בדומיין סטטי נפרד ונטול עוגיות (Cookieless), **ללא** `allow-same-origin` ב-`sandbox`.
-* החלת כותרת ה-CSP המומלצת ברמת שרת ה-HTTP (כולל `frame-ancestors`).
+* החלת כותרת ה-CSP המומלצת ברמת שרת ה-HTTP (כולל `sandbox` ו-`frame-ancestors`). ודאו שהדומיינים ב-`frame-ancestors` תואמים לאתרים המארחים בפועל. GitHub Pages אינו מאפשר להגדיר כותרות כאלה, ולכן אינו מתאים לאירוח הסימולציות.
+* בדף המארח: `Content-Security-Policy: frame-src https://static-sandbox.example.gov.il` (החליפו בדומיין האמיתי), כדי שסימולציה לא תוכל לנווט לאתר אחר.
+
+## נוהל אישור
+
+1. סריקה, ותיקון עד שאין ממצאים אדומים. כל ממצא צהוב נבדק על ידי אדם.
+2. הרצה בסביבה מבודדת עם לשונית Network פתוחה, ולחיצה על כל הפקדים.
+3. בדיקת תוכן: אין בקשה לפרטים אישיים ואין טקסט מטעה.
+4. רישום ה-`SHA-256`, והעלאה של אותו קובץ בלבד. כל שינוי מחייב סריקה חוזרת.
 
 ---
 
