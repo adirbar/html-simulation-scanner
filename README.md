@@ -1,6 +1,7 @@
 # סורק שער לסימולציות HTML
 # (HTML Simulation Gate Scanner)
 
+🔗 **[להפעלת הסורק](https://adirbar.github.io/html-simulation-scanner/)**
 כלי סטטי, מקומי ואופליין (קובץ HTML יחיד ללא תלויות) לבדיקה מוקדמת של סימולציות, הדמיות ומשחקונים לימודיים שנוצרו כקובץ HTML יחיד (למשל באמצעות Claude Artifacts או Gemini Canvas), לפני הגשה והטמעה באתרי תוכן ופורטלים חינוכיים ("המסלול הירוק").
 
 ---
