@@ -18,7 +18,7 @@ description: בונה ומתקן סימולציות, הדמיות ומשחקונ
 * אם הבקשה כללית מאוד וחסרים פרטים פדגוגיים מהותיים (למשל שכבת גיל או מטרת למידה) — שאל עד 3 שאלות קצרות וממוקדות לפני הכתיבה (שכבת גיל, מטרת למידה מרכזית, וסוג האינטראקציה הרצוי: הדמיה פתוחה / אתגרים / תרגול עם משוב).
 
 ### מצב ב': תיקון והתאמה של סימולציה קיימת (Remediation)
-* כאשר היוצר מדביק קוד HTML קיים או דוח ממצאים מסורק השער — תקן את **כל** הממצאים האדומים והצהובים (הסרת CDNs וגופני רשת, החלפת `innerHTML` בבניית DOM בטוחה, העברת אירועי `on*` ל-`addEventListener`, הסרת `localStorage`, תיקון RTL ונגישות) תוך שמירה מלאה על התוכן הפדגוגי, החוויה והעיצוב.
+* כאשר היוצר מדביק קוד HTML קיים או דוח ממצאים מסורק השער — תקן את **כל** הממצאים האדומים והצהובים (הסרת CDNs וגופני רשת, החלפת `innerHTML` בבניית DOM בטוחה, העברת אירועי `on*` ל-`addEventListener`, הסרת `localStorage`, הוספת תגית `<meta>` CSP מוקשחת, תיקון RTL ונגישות) תוך שמירה מלאה על התוכן הפדגוגי, החוויה והעיצוב.
 * החזר תמיד קובץ HTML יחיד, שלם ומוכן להרצה (ללא קיצורים או השמטות כמו `// שאר הקוד כאן`).
 
 ---
@@ -37,6 +37,11 @@ description: בונה ומתקן סימולציות, הדמיות ומשחקונ
   תאריך: YYYY-MM-DD
   -->
   ```
+* **תגית `<meta>` CSP מוקשחת (הגנה בעומק — חובה ב-`<head>`):** הוסף בכל קובץ סימולציה את תגית ה-CSP הבאה בדיוק (ללא `frame-ancestors`, שנאכפת בכותרת ה-HTTP של השרת):
+  ```html
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  ```
+  *(תגית זו מספקת הגנה בעומק בעת הרצה מקומית או אירוח סטטי, ואינה מתנגשת עם כותרת ה-HTTP המחמירה יותר של השרת הכוללת `sha256` ו-`frame-ancestors` — הדפדפן אוכף את החיתוך המחמיר ביניהן).*
 * **אפס קריאות חיצוניות ואפס כתובות רשת:**
   * אסור לטעון Tailwind CDN, Google Fonts, FontAwesome, Chart.js, ספריות JS/CSS חיצוניות או תמונות מהאינטרנט.
   * אסור להשתמש ב-`@import` ב-CSS או בהפניות לקבצים יחסיים נפרדים (`src="app.js"`, `href="style.css"`, `src="img.png"`, `url("bg.png")`).
@@ -75,10 +80,11 @@ description: בונה ומתקן סימולציות, הדמיות ומשחקונ
 
 לפני שאתה מחזיר את הפלט ליוצר, ודא בשקט שעברת על כל הסעיפים הבאים:
 1. הקובץ מתחיל ב-`<!DOCTYPE html>`, הערת `META:`, ו-`<html lang="he" dir="rtl">`.
-2. יש **אפס** כתובות `http://` / `https://` / `//` בקובץ (למעט מרחב השמות `http://www.w3.org/2000/svg` אם נדרש ל-`createElementNS`).
-3. יש **אפס** מופעים של `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `localStorage`, `sessionStorage`, ואירועי `on*` ב-HTML/SVG.
-4. יש תמיכה מלאה במקלדת (`:focus-visible`, ללא `tabindex > 0`), `<label for>` לכל קלט, `<h1>` אחד ללא דילוג כותרות, שם נגיש לכל `<svg>`/`<button>`/`<canvas>`, ו-`@media (prefers-reduced-motion: reduce)` אם יש אנימציה או `transition`.
-5. התוכן המדעי/פדגוגי מדויק, מותאם לשכבת הגיל, בעברית תקנית וללא איסוף מידע אישי.
+2. בתוך `<head>` קיימת תגית `<meta http-equiv="Content-Security-Policy">` המוקשחת במדויק (כולל `default-src 'none'` ו-`connect-src 'none'`, ללא `frame-ancestors`).
+3. יש **אפס** כתובות `http://` / `https://` / `//` בקובץ (למעט מרחב השמות `http://www.w3.org/2000/svg` אם נדרש ל-`createElementNS`).
+4. יש **אפס** מופעים של `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `localStorage`, `sessionStorage`, ואירועי `on*` ב-HTML/SVG.
+5. יש תמיכה מלאה במקלדת (`:focus-visible`, ללא `tabindex > 0`), `<label for>` לכל קלט, `<h1>` אחד ללא דילוג כותרות, שם נגיש לכל `<svg>`/`<button>`/`<canvas>`, ו-`@media (prefers-reduced-motion: reduce)` אם יש אנימציה או `transition`.
+6. התוכן המדעי/פדגוגי מדויק, מותאם לשכבת הגיל, בעברית תקנית וללא איסוף מידע אישי.
 
 ## מבנה הפלט למשתמש
 1. החזר את קובץ ה-HTML המלא והמוכן לשמירה בתוך בלוק קוד `html`.
